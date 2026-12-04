@@ -42,6 +42,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "scalar-fastapi" },
     { name = "uvicorn" },
 ]
 
@@ -51,6 +52,7 @@ requires-dist = [
     { name = "fastapi", specifier = "==0.165.1" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = "==2.16.4" },
+    { name = "scalar-fastapi", specifier = ">=1.13.1" },
     { name = "uvicorn", specifier = "==0.55.0" },
 ]
 
@@ -272,6 +274,20 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/74/26/2fbeedb218a787a5eea551c7532cac4e009f83d689dd2faa0d0353473f86/python_dotenv-1.2.4.tar.gz", hash = "sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0", size = 60824, upload-time = "2026-10-01T05:36:10Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl", hash = "sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc", size = 23266, upload-time = "2026-10-01T05:36:08.633Z" },
+]
+
+[[package]]
+name = "scalar-fastapi"
+version = "1.13.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "pydantic" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e0/ab/b42e838834b786337721e2ecb60ea118ce5440300f87184be2a0e42b2b5e/scalar_fastapi-1.13.1.tar.gz", hash = "sha256:4d63c156e2be105120da517d653f3bae248f153627f33584cd89f6e7191f41a0", size = 12361, upload-time = "2026-12-03T13:56:36.532Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/4a/e162446539f32a01307c11ce225337e3578a41df0d65c079ca1921ba4c85/scalar_fastapi-1.13.1-py3-none-any.whl", hash = "sha256:d00cb3c6182c6e8708201c2e7d7858e8fd729283c19ba36c7bd96f21ecfda895", size = 9187, upload-time = "2026-12-03T13:56:35.581Z" },
 ]
 
 [[package]]

@@ -7,7 +7,6 @@
   "scripts": {
     "dev:api": "uv run --project apps/api --env-file .env uvicorn main:app --app-dir apps/api --reload --reload-dir apps/api",
     "dev:web": "pnpm --filter web dev",
-    "dev:docs": "pnpm --filter docs dev",
     "dev": "pnpm -r dev",
     "build": "pnpm -r build",
     "start": "pnpm -r start",

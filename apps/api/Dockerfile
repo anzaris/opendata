@@ -16,6 +16,7 @@ RUN uv sync --locked --no-dev --no-install-project
 
 COPY main.py .
 COPY src ./src
+COPY assets ./assets
 
 RUN useradd --system --uid 10001 --no-create-home api \
   && mkdir -p /data \
