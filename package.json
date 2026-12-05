@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev:api": "uv run --project apps/api --env-file .env uvicorn main:app --app-dir apps/api --reload --reload-dir apps/api",
+    "dev:api": "pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
     "dev": "pnpm -r dev",
     "build": "pnpm -r build",

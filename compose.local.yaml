@@ -1,0 +1,44 @@
+services:
+  api:
+    build:
+      context: ./apps/api
+    cpus: 2.0
+    mem_limit: 1g
+    environment:
+      ENV: PROD
+      DATA_DIR: /data
+      PUBLIC_ONLY_VERIFIED: "false"
+      DUCKDB_THREADS: "2"
+      DUCKDB_MEMORY_LIMIT: 256MB
+      DUCKDB_TEMP_LIMIT: 512MB
+      QUERY_TIMEOUT_SECONDS: "15"
+      MAX_CONCURRENT_QUERIES: "2"
+    volumes:
+      - ./data:/data:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+
+  proxy:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./nginx.local.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started

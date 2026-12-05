@@ -1,4 +1,3 @@
-import logging
 from typing import Any
 
 import duckdb
@@ -8,7 +7,6 @@ from src.lib.decorators import query
 from src.lib.schemas import Dataset
 from src.lib.utils import clean, ident, python_type
 
-log = logging.getLogger(__name__)
 OPS = {'eq': '=', 'ne': '<>', 'gt': '>', 'gte': '>=', 'lt': '<', 'lte': '<='}
 
 
@@ -22,8 +20,10 @@ def get_table_data(
   filters = filters or []
   if len(filters) > 12:
     raise HTTPException(422, 'At most 12 filters per request.')
-  if order not in {'asc', 'desc'} or not 1 <= page_size <= 500 or page < 1:
+  if order not in {'asc', 'desc'} or not 1 <= page_size <= 500 or not 1 <= page <= 1_000_000:
     raise HTTPException(422, 'Invalid pagination or sort order.')
+  if q is not None and len(q) > 200:
+    raise HTTPException(422, 'Search text is too long.')
   cols = ds.columns
   conditions = []
   args: list[Any] = [str(ds.path)]
@@ -76,9 +76,6 @@ def get_table_data(
   except (duckdb.ConversionException, duckdb.BinderException,
       duckdb.InvalidInputException, duckdb.NotImplementedException):
     raise HTTPException(422, 'Invalid filter value, column type, or sort operation.') from None
-  except duckdb.Error:
-    log.exception('Query failed for %s', ds.meta.id)
-    raise HTTPException(503, 'Dataset temporarily unavailable.') from None
   return total, rows
 
 

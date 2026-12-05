@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/.pnpm-store
+**/.venv
+**/__pycache__
+**/dist
+**/.astro
+**/.env
+**/.env.*
+!**/.env.example
+/data
