@@ -1,0 +1,17 @@
+---
+import { shell, eyebrow, pageTitle, pageDescription } from '../components/ui/variants';
+import DatasetCatalog from "../components/DatasetCatalog.astro";
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { t, type Locale } from '../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+---
+<SiteLayout title={m.datasets} description={m.catalogueBody} locale={locale} page="datasets">
+  <section class:list={[shell, "py-11"]}>
+    <span class={eyebrow} data-vt="catalogue-tag">{m.catalogueTag}</span>
+    <h1 class={pageTitle} data-vt="catalogue-entry">{m.catalogueTitle}</h1>
+    <p class={pageDescription} data-vt="catalogue-description">{m.catalogueBody}</p>
+    <DatasetCatalog locale={locale} />
+  </section>
+</SiteLayout>

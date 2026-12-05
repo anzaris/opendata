@@ -1,0 +1,100 @@
+---
+import { Languages, Check } from "./icons";
+import { buttonVariantsFor } from "./ui/variants";
+import {
+  href,
+  languageNames,
+  locales,
+  t,
+  type Locale,
+  type Page,
+} from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+
+const { locale, page } = Astro.props;
+const m = t(locale);
+---
+
+<details
+  data-language-switcher
+  class="group relative"
+  data-vt="language-switcher"
+>
+  <summary
+    class:list={[
+      buttonVariantsFor("ghost", "icon"),
+      "cursor-pointer list-none group-open:bg-muted [&::-webkit-details-marker]:hidden",
+    ]}
+    aria-label={m.language}
+    title={m.language}
+  >
+    <Languages width="24" height="24" aria-hidden="true" />
+  </summary>
+
+  <div
+    class="absolute end-0 top-full z-60 mt-1.5 min-w-36 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-popover"
+    aria-label={m.language}
+  >
+    {locales.map((language) => (
+      <a
+        class="flex items-center justify-between gap-4 rounded-sm px-2.5 py-2 text-sm hover:bg-muted [&[aria-current]]:bg-muted"
+        data-language-path={href(language, page)}
+        data-preserve-query={page === "dataset" ? "true" : undefined}
+        href={href(language, page)}
+        lang={language}
+        hreflang={language}
+        dir={language === "ar" ? "rtl" : "ltr"}
+        aria-current={language === locale ? "true" : undefined}
+      >
+        <span>{languageNames[language]}</span>
+        {language === locale && (
+          <Check width="14" height="14" class="text-primary" aria-hidden="true" />
+        )}
+      </a>
+    ))}
+  </div>
+</details>
+
+<script>
+  function syncLanguageLinks() {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      'a[data-preserve-query="true"]',
+    )) {
+      const id = new URLSearchParams(location.search).get("dataset");
+      link.href =
+        link.dataset.languagePath! +
+        (id ? `?${new URLSearchParams({ dataset: id })}` : "");
+    }
+  }
+
+  syncLanguageLinks();
+  document.addEventListener("astro:page-load", syncLanguageLinks);
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+      "[data-language-switcher][open]",
+    )) {
+      if (!menu.contains(event.target)) menu.open = false;
+      else if (event.target.closest("a")) menu.open = false;
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+
+    const menu = document.querySelector<HTMLDetailsElement>(
+      "[data-language-switcher][open]",
+    );
+
+    if (menu) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  });
+</script>

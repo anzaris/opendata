@@ -1,0 +1,47 @@
+---
+import { buttonVariantsFor, previewTable } from './ui/variants';
+import { External, ChevronLeft, ChevronRight, Play, Pause } from './icons';
+import { t, type Locale } from '../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+---
+<live-preview data-locale={locale} class="block min-w-0">
+  <section data-vt="preview-panel" class="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-preview" aria-label={m.preview}>
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="relative flex size-2.5" aria-hidden="true"><span class="absolute inline-flex size-full rounded-full bg-primary opacity-30 motion-safe:animate-ping"></span><span class="relative inline-flex size-2.5 rounded-full bg-primary"></span></span>
+        <span data-vt="preview-label" class="text-caption font-bold tracking-label text-primary rtl:tracking-normal uppercase">{m.preview}</span>
+      </div>
+      <span data-vt="preview-format" class="rounded-md bg-muted px-2 py-1 font-mono text-micro text-muted-foreground" dir="ltr">JSON / REST</span>
+    </header>
+    <div class="px-5 pt-5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="min-w-0 truncate text-base font-semibold text-heading"><a data-title dir="auto" class="inline-block max-w-full truncate align-bottom hover:text-primary">{m.discover}</a></h2>
+        <span data-rows data-vt="preview-rows" class="shrink-0 text-xs tabular-nums text-muted-foreground"></span>
+      </div>
+      <a data-endpoint data-vt="preview-endpoint" hidden class="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 font-mono text-caption" dir="ltr" data-astro-reload target="_blank">
+        <span class="font-semibold text-primary">GET</span><code data-path class="truncate text-muted-foreground"></code><External width="14" height="14" class="ms-auto shrink-0 text-primary" aria-hidden="true" />
+      </a>
+    </div>
+    <div class="relative min-h-[244px] px-5 py-4">
+      <div data-status class="flex min-h-[210px] flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">
+        <span data-message role="status">{m.loading}</span>
+        <button data-retry type="button" hidden class={buttonVariantsFor("secondary", "small")}>{m.retry}</button>
+      </div>
+      <div data-table-wrap data-vt="preview-table" hidden tabindex="0" role="region" aria-label={m.sample} class="overflow-x-auto rounded-lg border border-border">
+        <table data-table class={previewTable} aria-label={m.sample}></table>
+      </div>
+    </div>
+    <footer class="flex min-h-[57px] flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3">
+      <div class="flex items-center gap-1.5" data-dots data-vt="preview-dots" aria-hidden="true"></div>
+      <span data-position data-vt="preview-position" dir="ltr" class="text-caption tabular-nums text-muted-foreground"></span>
+      <div data-controls hidden class="flex items-center gap-1.5">
+        <button data-prev data-vt="preview-prev" type="button" class={buttonVariantsFor("secondary", "compact")} aria-label={m.prev}><ChevronLeft width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" /></button>
+        <button data-pause data-vt="preview-pause" type="button" class={buttonVariantsFor("secondary", "compact")} aria-label={m.pause}><Pause data-pause-icon width="16" height="16" aria-hidden="true" /><Play data-play-icon class="hidden" width="16" height="16" aria-hidden="true" /></button>
+        <button data-next data-vt="preview-next" type="button" class={buttonVariantsFor("secondary", "compact")} aria-label={m.next}><ChevronRight width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" /></button>
+      </div>
+      <span data-hint data-vt="preview-hint" class="text-caption text-muted-foreground">{m.hint}</span>
+    </footer>
+  </section>
+</live-preview>

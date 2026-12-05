@@ -1,0 +1,14 @@
+---
+import { buttonVariantsFor, type ButtonVariant, type ButtonSize } from './variants';
+interface Props {
+  href: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  reload?: boolean;
+  class?: string;
+  transitionKey?: string;
+  external?: boolean;
+}
+const { href, variant = 'primary', size = 'default', reload = false, class: className, transitionKey, external = false } = Astro.props;
+---
+<a data-vt={transitionKey} href={href} data-astro-reload={reload ? true : undefined} class:list={[buttonVariantsFor(variant, size), className]} target={external ? "_blank" : "_self"}><slot /></a>

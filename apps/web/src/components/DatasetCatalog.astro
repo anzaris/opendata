@@ -1,0 +1,36 @@
+---
+import { buttonVariantsFor, controlLabel, field, card } from './ui/variants';
+import { Table, ArrowRight } from './icons';
+import { t, type Locale } from '../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+---
+<dataset-catalog data-locale={locale} class="mt-8 block">
+  <div class:list={[card, "grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,220px)_minmax(0,200px)]"]}>
+    <label class={controlLabel} data-vt="catalogue-search"><span>{m.searchCatalog}</span><input data-search type="search" placeholder={m.searchPlaceholder} maxlength="200" class={field} /></label>
+    <label class={controlLabel} data-vt="catalogue-publisher-filter"><span>{m.publisher}</span><select data-publisher class={field}><option value="">{m.allPublishers}</option></select></label>
+    <label class={controlLabel} data-vt="catalogue-sort"><span>{m.sortBy}</span><select data-sort class={field}><option value="title">{m.sortTitle}</option><option value="records">{m.sortRecords}</option><option value="columns">{m.sortColumns}</option></select></label>
+  </div>
+  <div class="my-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+    <span data-count data-vt="catalogue-count" role="status" class="text-muted-foreground"></span>
+    <button data-clear data-vt="catalogue-clear" class="text-primary hover:underline" type="button">{m.clear}</button>
+  </div>
+  <div data-status class="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground"><p data-message role="status">{m.loading}</p><button data-retry type="button" hidden class:list={[buttonVariantsFor("secondary", "small"), "mt-4"]}>{m.retry}</button></div>
+  <div data-grid class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" hidden></div>
+  <template data-card>
+    <article class:list={[card, "flex min-w-0 flex-col p-5 transition-colors hover:border-primary/50"]}>
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground" aria-hidden="true"><Table width="21" height="21" aria-hidden="true" /></span>
+        <span data-card-publisher dir="auto" class="truncate text-xs text-muted-foreground"></span>
+      </div>
+      <h2 class="text-base font-semibold leading-snug text-heading"><a data-card-title dir="auto" class="inline-block max-w-full hover:text-primary"></a></h2>
+      <p data-card-description dir="auto" class="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground"></p>
+      <div class="mt-auto pt-5">
+        <div class="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground"><span data-card-rows></span><span data-card-columns></span></div>
+        <a data-card-link class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">{m.viewDataset} <ArrowRight width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" /></a>
+      </div>
+    </article>
+  </template>
+</dataset-catalog>
+

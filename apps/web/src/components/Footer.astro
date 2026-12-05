@@ -1,0 +1,196 @@
+---
+import { shell } from "./ui/variants";
+import { External, Lighthouse } from "./icons";
+import ApiHealth from "./ApiHealth.astro";
+import { site } from "../lib/site";
+import { stats } from "../lib/stats";
+import { href, number, t, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+interface FooterLink {
+  id: string;
+  label: string;
+  url: string;
+  external?: boolean;
+  reload?: boolean;
+}
+
+interface FooterGroup {
+  id: string;
+  title: string;
+  links: FooterLink[];
+}
+
+const { locale } = Astro.props;
+const m = t(locale);
+const { accessibility } = stats;
+
+const groups: FooterGroup[] = [
+  {
+    id: "platform",
+    title: m.footerPlatform,
+    links: [
+      { id: "home", label: m.home, url: href(locale) },
+      { id: "datasets", label: m.datasets, url: href(locale, "datasets") },
+      { id: "docs", label: m.reference, url: "/docs", reload: true },
+      { id: "about", label: m.about, url: href(locale, "about") },
+    ],
+  },
+  {
+    id: "community",
+    title: m.footerCommunity,
+    links: [
+      {
+        id: "github",
+        label: m.sourceCode,
+        url: site.repository,
+        external: true,
+      },
+      {
+        id: "contribute",
+        label: m.reportIssue,
+        url: `${site.repository}/issues`,
+        external: true,
+      },
+      {
+        id: "pulls",
+        label: m.footerPullRequests,
+        url: `${site.repository}/pulls`,
+        external: true,
+      },
+    ],
+  },
+  {
+    id: "governance",
+    title: m.footerGovernance,
+    links: [
+      {
+        id: "source",
+        label: "data.gov.ma",
+        url: site.source,
+        external: true,
+      },
+      {
+        id: "governance",
+        label: m.governanceTitle,
+        url: href(locale, "about"),
+      },
+      {
+        id: "terms",
+        label: m.sourceTerms,
+        url: site.sourceTerms,
+        external: true,
+      },
+    ],
+  },
+];
+
+const linkStyle =
+  "inline-flex items-center gap-1.5 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm";
+---
+
+<footer class="mt-16 border-t border-border bg-muted/20 text-sm text-muted-foreground">
+  <div class:list={[shell, "pt-10 pb-5"]}>
+    <div class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <!-- Brand -->
+      <div class="col-span-2 space-y-3 md:col-span-3 lg:col-span-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href={href(locale)}
+            class="text-xl font-extrabold tracking-wordmark text-heading"
+            data-vt="footer-brand"
+            dir="ltr"
+          >
+            opendata<span class="text-brand-red">.</span>
+          </a>
+
+          {site.beta && (
+            <span
+              data-vt="footer-beta"
+              class="rounded-md border border-brand-red/30 bg-brand-red/5 px-1.5 py-0.5 text-xs font-medium text-brand-red"
+            >
+              {m.beta}
+            </span>
+          )}
+        </div>
+
+        <a
+          data-vt="footer-initiative"
+          href={site.companyUrl ?? href(locale, "about")}
+          class:list={[linkStyle, "text-xs font-medium text-heading"]}
+          target="_blank"
+        >
+          {m.initiativeBy.replace("{name}", site.company)}
+          {site.companyUrl && <External class="size-3" aria-hidden="true" />}
+        </a>
+
+        <p
+          data-vt="footer-description"
+          class="max-w-xs text-sm leading-relaxed"
+        >
+          {m.description}
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      {groups.map((group) => (
+        <nav aria-labelledby={`footer-${group.id}-title`}>
+          <h2
+            id={`footer-${group.id}-title`}
+            data-vt={`footer-heading-${group.id}`}
+            class="mb-3 text-sm font-semibold text-heading"
+          >
+            {group.title}
+          </h2>
+
+          <ul class="space-y-2.5">
+            {group.links.map((link) => (
+              <li>
+                <a
+                  href={link.url}
+                  data-vt={`footer-${link.id}`}
+                  data-astro-reload={link.reload || undefined}
+                  class={linkStyle}
+                >
+                  {link.label}
+
+                  {link.external && (
+                    <External
+                      class="size-3 shrink-0 opacity-60"
+                      aria-hidden="true"
+                    />
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+
+    <!-- Status bar -->
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-5 text-xs">
+      <ApiHealth locale={locale} />
+
+      <div data-vt="footer-accessibility" class="flex items-center gap-2">
+        <Lighthouse class="size-4" aria-hidden="true" />
+
+        <span
+          class="cursor-help underline decoration-dashed underline-offset-4"
+          title={m.a11yTooltip}
+        >
+          {m.a11y}
+        </span>
+
+        <span class="sr-only">{m.a11yTooltip}</span>
+
+        <bdi class="rounded-md border border-border bg-background px-2 py-1 font-semibold tabular-nums text-primary">
+          {`${number(locale, accessibility.score)}/${number(locale, accessibility.maximum)}`}
+        </bdi>
+      </div>
+    </div>
+  </div>
+</footer>

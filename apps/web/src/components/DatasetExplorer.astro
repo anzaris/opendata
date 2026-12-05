@@ -1,0 +1,67 @@
+---
+import { buttonVariantsFor, controlLabel, field, card, statBox, statLabel, statValue, table, tableHead } from './ui/variants';
+import { Download, ArrowLeft, ArrowRight, External, Sort } from './icons'
+import { t, type Locale } from '../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+const operators = ['contains', 'eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'isnull', 'notnull'] as const;
+---
+<dataset-explorer data-locale={locale} class="mt-5 block min-w-0">
+  <div data-status class="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground"><h1 class="sr-only">{m.datasetTitle}</h1><p data-message role="status">{m.loading}</p><button data-retry type="button" hidden class:list={[buttonVariantsFor("secondary", "small"), "mt-4"]}>{m.retry}</button></div>
+  <div data-content hidden>
+    <header class="flex flex-wrap items-start justify-between gap-5">
+      <div class="min-w-0 flex-1">
+        <span data-slug data-vt="dataset-slug" class="inline-block max-w-full rounded-md bg-accent px-2.5 py-1 font-mono text-xs text-accent-foreground" dir="ltr"></span>
+        <h1 data-title dir="auto" class="mt-4 break-words text-3xl font-bold text-heading sm:text-4xl"></h1>
+        <p data-description dir="auto" class="mt-3 max-w-3xl whitespace-pre-line text-sm leading-7 text-muted-foreground"></p>
+      </div>
+      <a data-download data-vt="dataset-download" class={buttonVariantsFor("primary")} data-astro-reload download><Download width="17" height="17" aria-hidden="true" />{m.download}</a>
+    </header>
+    <div class="my-7 grid gap-3 sm:grid-cols-3">
+      <div data-vt="dataset-stat-records" class={statBox}><span class={statLabel}>{m.records}</span><strong class={statValue} data-records></strong></div>
+      <div data-vt="dataset-stat-columns" class={statBox}><span class={statLabel}>{m.columns}</span><strong class={statValue} data-columns></strong></div>
+      <div data-vt="dataset-stat-publisher" class={statBox}><span class={statLabel}>{m.publisher}</span><strong class={statValue} data-publisher dir="auto"></strong></div>
+    </div>
+    <section class:list={[card, "overflow-hidden"]} aria-label={m.datasetTitle}>
+      <div class="border-b border-border p-5">
+        <h2 data-vt="dataset-table-heading" class="text-lg font-semibold text-heading">{m.datasetTitle}</h2>
+        <form data-query class="mt-4 grid gap-3" >
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+            <label data-vt="dataset-search" class={controlLabel}><span>{m.searchRows}</span><input data-search type="search" maxlength="200" class={field} /></label>
+            <label data-vt="dataset-sort" class={controlLabel}><span>{m.sortBy}</span><select data-sort class={field}><option value="">{m.noSort}</option></select></label>
+            <label data-vt="dataset-order" class={controlLabel}><span>{m.sortOrder} <Sort width="13" height="13" class="inline-block align-middle" aria-hidden="true" /></span><select data-order class={field}><option value="asc">{m.ascending}</option><option value="desc">{m.descending}</option></select></label>
+            <label data-vt="dataset-page-size" class={controlLabel}><span>{m.pageSize}</span><select data-size class={field}><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></label>
+          </div>
+          <div class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr_auto]">
+            <label data-vt="dataset-filter-column" class={controlLabel}><span>{m.filterColumn}</span><select data-filter-column class={field}><option value="">{m.noFilter}</option></select></label>
+            <label data-vt="dataset-filter-operator" class={controlLabel}><span>{m.operator}</span><select data-operator class={field} disabled>{operators.map(op => <option value={op}>{m[op]}</option>)}</select></label>
+            <label data-vt="dataset-filter-value" class={controlLabel}><span>{m.filterValue}</span><input data-value class={field} maxlength="500" disabled /></label>
+            <div class="flex gap-2"><button data-apply data-vt="dataset-apply" type="submit" class={buttonVariantsFor("primary")}>{m.apply}</button><button data-reset data-vt="dataset-reset" type="button" class={buttonVariantsFor("secondary")}>{m.reset}</button></div>
+          </div>
+        </form>
+        <div class="mt-4 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs">
+          <div class="flex min-w-0 items-center gap-2" dir="ltr"><span class="shrink-0 font-mono font-semibold text-primary">GET</span><code data-path class="min-w-0 break-all text-muted-foreground"></code></div>
+          <a data-api data-vt="dataset-api-link" data-astro-reload target="_blank" rel="noopener noreferrer" class="shrink-0 font-medium text-primary hover:underline" target="_blank">{m.openApi} <External width="14" height="14" class="inline-block align-middle" aria-hidden="true" /></a>
+        </div>
+      </div>
+      <div data-row-status class="p-10 text-center text-sm text-muted-foreground"><p data-row-message role="status">{m.loadingRows}</p><button data-row-retry type="button" hidden class:list={[buttonVariantsFor("secondary", "small"), "mt-3"]}>{m.retry}</button></div>
+      <div data-table-wrap data-vt="dataset-table" hidden class="max-h-[65vh] overflow-auto" tabindex="0" role="region" aria-label={m.datasetTitle}><table data-table class={table} aria-label={m.records}></table></div>
+      <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-sm">
+        <span data-page-status data-vt="dataset-page-status" aria-live="polite" class="text-muted-foreground"></span>
+        <div class="flex gap-2"><button data-prev data-vt="dataset-prev" type="button" disabled class={buttonVariantsFor("secondary")}><ArrowLeft width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" />{m.previousPage}</button><button data-next data-vt="dataset-next" type="button" disabled class={buttonVariantsFor("secondary")}>{m.nextPage}<ArrowRight width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" /></button></div>
+      </footer>
+    </section>
+    <div class="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <section data-vt="dataset-schema" class:list={[card, "min-w-0 overflow-hidden"]}>
+        <h2 class="border-b border-border px-5 py-4 text-base font-semibold text-heading">{m.schema}</h2>
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label={m.schema}><table class={table} aria-label={m.schema}><thead><tr>{[m.columnName,m.columnType,m.nullable,m.columnDescription].map(label => <th scope="col" class={tableHead}>{label}</th>)}</tr></thead><tbody data-schema></tbody></table></div>
+      </section>
+      <section data-vt="dataset-metadata" class:list={[card, "min-w-0 p-5"]}>
+        <h2 class="text-base font-semibold text-heading">{m.metadata}</h2>
+        <dl data-metadata class="mt-4 space-y-3 text-sm"></dl>
+      </section>
+    </div>
+  </div>
+</dataset-explorer>
+
