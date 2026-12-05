@@ -1,0 +1,49 @@
+---
+import { shell, eyebrow } from '../components/ui/variants';
+import { ArrowRight } from '../components/icons';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { t, href, type Locale } from '../lib/i18n';
+import LinkButton from '../components/ui/LinkButton.astro';
+import LivePreview from '../components/LivePreview.astro';
+import MoroccoMap from '../components/MoroccoMap.astro';
+import DataMetrics from '../components/DataMetrics.astro';
+import SourceCredit from '../components/SourceCredit.astro';
+import Contribute from '../components/Contribute.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+---
+<SiteLayout title={m.homeTitle} description={m.heroBody} locale={locale} page="home">
+  <section class:list={[shell, "grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-24"]}>
+    <div class="min-w-0">
+      <span class={eyebrow} data-vt="hero-tag"><span class="h-0.5 w-4.5 bg-brand-red"></span>{m.heroTag}</span>
+      <h1 class="my-6 text-display font-extrabold leading-[1.05] tracking-hero text-heading rtl:leading-[1.35] rtl:tracking-normal">
+        <span data-vt="hero-line-one" class="inline-block">{m.heroLine1}</span>
+        <br/>
+        <span data-vt="hero-line-two" class="inline-block text-primary">{m.heroLine2}.</span>
+      </h1>
+      <p data-vt="hero-description" class="max-w-[490px] text-intro leading-[1.75] text-muted-foreground">{m.heroBody}</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <LinkButton href="/docs" reload transitionKey="hero-start-button"><span data-vt="hero-start" class="inline-block">{m.start}</span> <ArrowRight width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" /></LinkButton>
+        <LinkButton href={href(locale, "datasets")} variant="secondary" transitionKey="hero-explore-button"><span data-vt="catalogue-entry" class="inline-block">{m.explore}</span></LinkButton>
+      </div>
+    </div>
+    <LivePreview locale={locale} />
+  </section>
+  <section class:list={[shell, "pb-10"]}>
+    <div class="grid items-center gap-8 border-t border-border pt-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+      <MoroccoMap locale={locale} />
+      <div>
+        <span class={eyebrow} data-vt="open-tag"><span class="h-0.5 w-4.5 bg-brand-red"></span>{m.openTag}</span>
+        <h2 data-vt="open-title" class="mt-4 text-3xl font-bold tracking-tight text-heading rtl:tracking-normal sm:text-4xl">{m.openTitle}</h2>
+        <p data-vt="open-description" class="mt-4 max-w-[500px] leading-7 text-muted-foreground">{m.openBody}</p>
+        <DataMetrics locale={locale} />
+        <a data-vt="home-browse" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={href(locale, "datasets")}>{m.browse} <ArrowRight width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+  <div class:list={[shell, "space-y-10 pb-4"]}>
+    <SourceCredit locale={locale} />
+    <Contribute locale={locale} />
+  </div>
+</SiteLayout>

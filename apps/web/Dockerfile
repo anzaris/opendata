@@ -1,41 +1,16 @@
-# Stage 1: Build
-FROM node:24-bullseye-slim AS builder
+FROM node:24-alpine AS build
 WORKDIR /app
+RUN corepack enable
 
-# Enable pnpm
-RUN corepack enable && corepack prepare pnpm@10.27.0 --activate
+# Build from the monorepo root, not apps/web.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json apps/web/package.json
+RUN pnpm --filter ./apps/web... install --frozen-lockfile
+COPY apps/web/ apps/web/
+RUN pnpm --filter ./apps/web build
 
-# Install dependencies
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* ./
-RUN pnpm install --frozen-lockfile
-
-# Copy source
-COPY . .
-
-# Generate Prisma client before build
-RUN pnpm prisma generate
-
-# Build app
-RUN pnpm build
-
-# Remove dev dependencies to reduce size
-RUN pnpm prune --prod
-
-# Stage 2: Production image
-FROM node:24-bullseye-slim
-WORKDIR /app
-
-# Enable pnpm
-RUN corepack enable && corepack prepare pnpm@10.27.0 --activate
-
-# Set production environment
-ENV NODE_ENV=production
-
-# Copy built app
-COPY --from=builder /app ./
-
-# Expose container port
-EXPOSE 3000
-
-# Start app
-CMD ["pnpm", "start"]
+FROM nginx:alpine
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/apps/web/dist/ /usr/share/nginx/html/
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1

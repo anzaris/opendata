@@ -1,0 +1,30 @@
+---
+import { shell, eyebrow, pageTitle, pageDescription } from '../components/ui/variants';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { t, href, type Locale } from '../lib/i18n';
+import { site } from '../lib/site';
+import SourceCredit from '../components/SourceCredit.astro';
+import Contribute from '../components/Contribute.astro';
+import { ArrowRight } from '../components/icons';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+---
+<SiteLayout title={m.about} description={m.aboutBody} locale={locale} page="about">
+  <section class:list={[shell, "py-11"]}>
+    <span class={eyebrow} data-vt="about-tag">{m.aboutTag}</span>
+    <h1 class={pageTitle} data-vt="about-title">{m.aboutTitle}</h1>
+    <p class={pageDescription} data-vt="about-description">{m.aboutBody}</p>
+    {site.beta && <p data-vt="about-beta" class="mt-5 max-w-3xl border-s-2 border-brand-red ps-3 text-sm leading-relaxed text-muted-foreground">{m.betaNote}</p>}
+  </section>
+  <div class:list={[shell, "space-y-10 pb-4"]}>
+    <SourceCredit locale={locale} />
+    <section class="border-t border-border pt-8" aria-labelledby="governance-heading">
+      <h2 id="governance-heading" data-vt="governance-title" class="text-xl font-semibold text-heading">{m.governanceTitle}</h2>
+      <p data-vt="governance-body" class="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{m.governanceBody}</p>
+      <a data-vt="governance-catalogue" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={href(locale, 'datasets')}>{m.governanceLink}<ArrowRight width="16" height="16" class="rtl:scale-x-[-1]" aria-hidden="true" /></a>
+    </section>
+    <Contribute locale={locale} />
+    <p data-vt="contribution-guide" class="max-w-3xl text-sm leading-relaxed text-muted-foreground">{m.contributionGuide}</p>
+  </div>
+</SiteLayout>

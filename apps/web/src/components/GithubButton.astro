@@ -1,0 +1,41 @@
+---
+import { buttonVariantsFor } from './ui/variants';
+import { Github, Star } from './icons';
+import { site } from '../lib/site';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const m = t(locale);
+---
+
+<github-stars
+  data-repo={new URL(site.repository).pathname.replace(/^\/|\/$/g, "")}
+  class="inline-flex"
+  data-locale={locale}
+  data-vt="github-stars"
+>
+  <a
+    class:list={[buttonVariantsFor("ghost", "icon"), "relative"]}
+    href={site.repository}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={m.github}
+  >
+    <Github width="20" height="20" aria-hidden="true" />
+
+    <span
+      data-star-wrap
+      hidden
+      class="absolute -top-2 -start-3 z-10 h-4 items-center whitespace-nowrap rounded-full border border-border bg-background px-1 text-micro font-bold text-foreground tabular-nums"
+    >
+      <span dir="ltr" class="inline-flex items-center gap-0.5">
+        <Star width="10" height="10" class="text-star" aria-hidden="true" />
+        <span data-count></span>
+      </span>
+    </span>
+  </a>
+</github-stars>

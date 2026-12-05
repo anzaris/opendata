@@ -1,0 +1,201 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import { buttonVariantsFor } from './ui/variants';
+import regions from '../lib/morocco-regions.json';
+import { Info } from './icons';
+
+interface Props { locale: Locale }
+
+const { locale } = Astro.props;
+const m = t(locale);
+
+const attribution = {
+  en: {
+    title: 'Map information',
+    source: 'Map source',
+    geometry: 'Geographic data',
+    license: 'License',
+  },
+  fr: {
+    title: 'Informations cartographiques',
+    source: 'Source de la carte',
+    geometry: 'Données géographiques',
+    license: 'Licence',
+  },
+  ar: {
+    title: 'معلومات الخريطة',
+    source: 'مصدر الخريطة',
+    geometry: 'البيانات الجغرافية',
+    license: 'الترخيص',
+  },
+}[locale];
+
+// DSM regional geometry coordinate system (560 × 596).
+const scale = (560 - 16) / (16.3 * Math.cos(28.35 * Math.PI / 180));
+
+function project(lon: number, lat: number) {
+  return {
+    x: (lon + 17.2) * (560 - 16) / 16.3 + 8,
+    y: (36 - lat) * scale + 8,
+  };
+}
+
+const cities = [
+  { name: m.tangier, coords: [-5.834, 35.7595] },
+  { name: m.rabat, coords: [-6.8416, 34.0209] },
+  { name: m.marrakesh, coords: [-7.9811, 31.6295] },
+  { name: m.agadir, coords: [-9.5981, 30.4278] },
+  { name: m.laayoune, coords: [-13.1625, 27.1253] },
+  { name: m.dakhla, coords: [-15.958, 23.6848] },
+].map(({ name, coords }) => ({
+  name,
+  ...project(coords[0], coords[1]),
+}));
+
+const attributionLinks = [
+  {
+    label: attribution.source,
+    name: '© OSM contributors',
+    href: 'https://www.openstreetmap.org/copyright',
+  },
+  {
+    label: attribution.license,
+    name: 'ODbL 1.0',
+    href: 'https://opendatacommons.org/licenses/odbl/1-0/',
+  },
+];
+---
+
+<figure
+  data-vt="morocco-map"
+  class="relative flex min-h-[350px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-border bg-card p-4"
+>
+  <svg
+    class="h-auto w-full max-w-[410px]"
+    viewBox="0 0 560 596"
+    role="img"
+    aria-labelledby="morocco-map-title morocco-map-desc"
+  >
+    <title id="morocco-map-title">{m.mapTitle}</title>
+    <desc id="morocco-map-desc">{m.mapDesc}</desc>
+
+    <defs>
+      <linearGradient id="map-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--primary)" stop-opacity=".24" />
+        <stop offset="100%" stop-color="var(--primary)" stop-opacity=".10" />
+      </linearGradient>
+    </defs>
+
+    <g
+      stroke="var(--primary)"
+      stroke-opacity=".72"
+      stroke-width="1.3"
+      stroke-linejoin="round"
+    >
+      {regions.map(region => (
+        <path
+          d={region.d}
+          fill="url(#map-fill)"
+          class="transition-colors duration-200 hover:fill-accent motion-reduce:transition-none"
+          data-region={region.id}
+        >
+          <title>{region.name[locale]}</title>
+        </path>
+      ))}
+    </g>
+
+    <g
+      aria-hidden="true"
+      class="fill-muted-foreground font-sans text-[13px]"
+    >
+      <text
+        x="89"
+        y="186"
+        text-anchor="middle"
+        direction={locale === 'ar' ? 'rtl' : 'ltr'}
+      >
+        {m.atlantic}
+      </text>
+
+      <text
+        x="466"
+        y="12"
+        text-anchor="middle"
+        direction={locale === 'ar' ? 'rtl' : 'ltr'}
+      >
+        {m.mediterranean}
+      </text>
+    </g>
+
+    <g aria-hidden="true" class="pointer-events-none">
+      {cities.map(city => (
+        <g>
+          <circle
+            cx={city.x}
+            cy={city.y}
+            r="4"
+            class="fill-brand-red stroke-card"
+            stroke-width="1.6"
+          />
+
+          <text
+            x={city.x - 8}
+            y={city.y + 4}
+            direction={locale === 'ar' ? 'rtl' : 'ltr'}
+            text-anchor={locale === 'ar' ? 'start' : 'end'}
+            class="fill-heading font-sans text-[13px] font-medium"
+            stroke="var(--card)"
+            stroke-width="2.5"
+            paint-order="stroke"
+          >
+            {city.name}
+          </text>
+        </g>
+      ))}
+    </g>
+  </svg>
+
+  <figcaption class="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-center text-caption text-muted-foreground">
+    <details class="group absolute end-3 top-3 z-10">
+      <summary
+        class:list={[
+          buttonVariantsFor('ghost', 'icon'),
+          'cursor-pointer list-none text-muted-foreground group-open:bg-muted [&::-webkit-details-marker]:hidden'
+        ]}
+        aria-label={attribution.title}
+        title={attribution.title}
+      >
+        <Info class="size-4.5" aria-hidden="true" />
+      </summary>
+
+      <div
+        class="absolute end-0 top-full mt-1.5 w-56 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-popover"
+      >
+        <p class="mb-3 text-sm font-semibold">
+          {attribution.title}
+        </p>
+
+        <dl class="space-y-2 text-xs">
+          {attributionLinks.map(item => (
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-muted-foreground">
+                {item.label}
+              </dt>
+
+              <dd>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-medium underline decoration-border underline-offset-2 transition-colors hover:text-primary"
+                >
+                  {item.name}
+                </a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </details>
+  </figcaption>
+</figure>

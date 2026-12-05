@@ -1,0 +1,27 @@
+---
+import { t, number, type Locale } from '../lib/i18n';
+import { stats, roundedCount, snapshotDate } from '../lib/stats';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+const { platform } = stats;
+const metrics = [
+  { key: 'datasets', label: m.datasets, value: roundedCount(locale, platform.datasets) },
+  { key: 'records', label: m.records, value: roundedCount(locale, platform.records) },
+  { key: 'publishers', label: m.publishers, value: roundedCount(locale, platform.publishers) },
+  { key: 'queries', label: m.usage.replace('{days}', number(locale, platform.queryWindowDays)), value: roundedCount(locale, platform.queries) },
+];
+const updated = snapshotDate(locale, platform.updatedAt);
+---
+<div class="mt-6" data-vt="metrics-section">
+  <h3 data-vt="metrics-heading" class="mb-3 text-sm font-semibold text-heading">{m.statsTitle}</h3>
+  <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
+    {metrics.map(metric => <div data-vt={`metric-${metric.key}`} class="bg-card p-4">
+      <dt class="text-xs font-semibold text-muted-foreground">{metric.label}</dt>
+      <dd class="mt-2 text-2xl font-bold tabular-nums tracking-tight text-heading rtl:tracking-normal"><bdi>{metric.value}</bdi></dd>
+    </div>)}
+    <div data-vt="metric-formats" class="bg-card p-4"><dt class="text-xs font-semibold text-muted-foreground">{m.formats}</dt><dd class="mt-2 text-lg font-semibold text-heading" dir="ltr">JSON <span class="text-sm font-normal text-muted-foreground">/ Parquet</span></dd></div>
+    <div data-vt="metric-access" class="bg-card p-4"><dt class="text-xs font-semibold text-muted-foreground">{m.access}</dt><dd class="mt-2 text-lg font-semibold text-heading">{m.free}</dd></div>
+  </dl>
+  <p data-vt="metrics-note" class="mt-2 text-xs leading-relaxed text-muted-foreground">{platform.sample ? m.statsSample : m.statsApprox}{updated && <> · {m.statsUpdated.replace('{date}', updated)}</>}</p>
+</div>

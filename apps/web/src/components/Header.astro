@@ -1,0 +1,231 @@
+---
+import { shell, buttonVariantsFor } from "./ui/variants";
+import { AnzarisLogo, External, Sun, Moon, Menu, Close } from "./icons";
+import GithubButton from "./GithubButton.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { href, t, type Locale, type Page } from "../lib/i18n";
+import { site } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+
+const { locale, page } = Astro.props;
+const m = t(locale);
+const nav = ["datasets", "about"] as const;
+
+const navLink = `
+  relative flex items-center gap-1.5
+  py-2 text-sm font-medium
+  transition-colors hover:text-primary
+`;
+
+const utilityButton = buttonVariantsFor("ghost", "icon");
+---
+
+<header class="sticky top-0 z-50 bg-background">
+  <div
+    class:list={[
+      shell,
+      "relative flex min-h-14 items-center justify-between",
+      "gap-2 md:min-h-16 md:gap-6",
+    ]}
+  >
+    <!-- Branding -->
+    <div
+      class="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-3"
+      dir="ltr"
+    >
+      <a
+        href={site.companyUrl ?? href(locale, "about")}
+        data-vt="header-initiative"
+        class="flex shrink-0 items-center text-muted-foreground transition-colors hover:text-foreground"
+        aria-label={site.company}
+        target={site.companyUrl ? "_blank" : undefined}
+        rel={site.companyUrl ? "noopener noreferrer" : undefined}
+      >
+        <AnzarisLogo class="h-5 w-auto sm:h-6" aria-hidden="true" />
+      </a>
+
+      <span
+        data-vt="brand-separator"
+        class="select-none text-xl font-light"
+        aria-hidden="true"
+      >
+        /
+      </span>
+
+      <a
+        href={href(locale)}
+        data-vt="brand"
+        aria-label={m.home}
+        class="text-brand-mobile font-extrabold tracking-wordmark text-heading transition-opacity hover:text-primary sm:text-brand"
+      >
+        opendata<span class="text-primary">.</span>
+      </a>
+
+      {site.beta && (
+        <span
+          data-vt="beta-badge"
+          dir="auto"
+          class="hidden rounded bg-muted px-1.5 py-0.5 text-micro font-medium text-muted-foreground sm:inline-flex"
+        >
+          {m.beta}
+        </span>
+      )}
+    </div>
+
+    <!-- Utilities -->
+    <div class="flex shrink-0 items-center gap-0">
+
+      <!-- Responsive navigation -->
+      <div
+        id="header-menu"
+        data-header-menu
+        data-open="false"
+        class:list={[
+          "absolute end-0 top-full mt-2 hidden w-56 flex-col gap-3",
+          "rounded-lg border border-border bg-popover p-4 shadow-popover",
+          "data-[open=true]:flex",
+          "md:contents md:data-[open=true]:contents",
+        ]}
+      >
+        <nav
+          aria-label={m.navigation}
+          class:list={[
+            "flex flex-col gap-1",
+            "md:absolute md:left-1/2 md:-translate-x-1/2",
+            "md:flex-row md:items-center md:gap-6",
+          ]}
+        >
+          {nav.map((item) => {
+            const active =
+              page === item || (page === "dataset" && item === "datasets");
+
+            return (
+              <a
+                data-vt={`nav-${item}`}
+                href={href(locale, item)}
+                class:list={[
+                  navLink,
+                  active ? "text-primary" : "text-muted-foreground",
+                ]}
+                aria-current={active ? "page" : undefined}
+              >
+                {m[item]}
+
+                {active && (
+                  <span
+                    data-vt="nav-indicator"
+                    class="absolute inset-x-0 bottom-0 hidden h-0.5 rounded-full bg-brand-red md:block"
+                    aria-hidden="true"
+                  />
+                )}
+              </a>
+            );
+          })}
+
+          <a
+            data-vt="nav-docs"
+            class:list={[navLink, "text-muted-foreground"]}
+            href="/docs"
+            rel="noopener noreferrer"
+            data-astro-reload
+            target="_blank"
+          >
+            {m.docs}
+            <External class="size-3.5" aria-hidden="true" />
+          </a>
+        </nav>
+
+        <!-- GitHub: inline on desktop, inside menu on mobile -->
+        <div class="border-t border-border pt-3 md:border-0 md:pt-0">
+          <GithubButton locale={locale} />
+        </div>
+      </div>
+
+      <LanguageSwitcher locale={locale} page={page} />
+
+      <!-- Theme -->
+      <button
+        type="button"
+        class={utilityButton}
+        data-vt="theme-toggle"
+        data-theme-toggle
+        aria-label={m.darkMode}
+        aria-pressed="false"
+      >
+        <Sun class="hidden size-4 dark:block" aria-hidden="true" />
+        <Moon class="block size-4 dark:hidden" aria-hidden="true" />
+      </button>
+
+      <!-- Mobile menu toggle -->
+      <button
+        type="button"
+        class:list={[utilityButton, "group md:hidden"]}
+        data-header-menu-toggle
+        aria-label={m.navigation}
+        aria-controls="header-menu"
+        aria-expanded="false"
+      >
+        <Menu class="size-5 group-aria-expanded:hidden" aria-hidden="true" />
+        <Close class="hidden size-5 group-aria-expanded:block" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  function setMenu(open: boolean, restoreFocus = false) {
+    const menu = document.querySelector<HTMLElement>("[data-header-menu]");
+    const toggle = document.querySelector<HTMLButtonElement>(
+      "[data-header-menu-toggle]"
+    );
+
+    if (!menu || !toggle) return;
+
+    menu.dataset.open = String(open);
+    toggle.setAttribute("aria-expanded", String(open));
+
+    if (restoreFocus) toggle.focus();
+    else if (open) menu.querySelector<HTMLElement>("a[href]")?.focus();
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const toggle = event.target.closest("[data-header-menu-toggle]");
+
+    if (toggle) {
+      setMenu(toggle.getAttribute("aria-expanded") !== "true");
+      return;
+    }
+
+    const menu = document.querySelector(
+      '[data-header-menu][data-open="true"]'
+    );
+
+    if (!menu) return;
+
+    if (!menu.contains(event.target) || event.target.closest("a")) {
+      setMenu(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      document.querySelector('[data-header-menu][data-open="true"]')
+    ) {
+      setMenu(false, true);
+    }
+  });
+
+  document.addEventListener("focusin", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const menu = document.querySelector('[data-header-menu][data-open="true"]');
+    if (menu && !menu.contains(event.target) && !event.target.closest('[data-header-menu-toggle]')) setMenu(false);
+  });
+  document.addEventListener("astro:before-swap", () => setMenu(false));
+</script>

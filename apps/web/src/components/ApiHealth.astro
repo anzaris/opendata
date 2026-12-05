@@ -1,0 +1,10 @@
+---
+import { t, type Locale } from '../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+---
+<api-health data-locale={locale} data-vt="footer-health" class="inline-flex items-center gap-2 text-xs text-muted-foreground" role="status">
+  <span data-health-dot class="size-2 shrink-0 rounded-full bg-muted-foreground" aria-hidden="true"></span>
+  <span data-health-label>{m.healthChecking}</span>
+</api-health>

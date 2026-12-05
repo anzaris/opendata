@@ -1,0 +1,12 @@
+[project]
+name = "api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb==2.0.1",
+    "fastapi==0.165.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "scalar-fastapi>=1.13.1",
+    "uvicorn==0.55.0",
+]

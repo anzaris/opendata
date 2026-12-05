@@ -1,0 +1,16 @@
+---
+import { shell } from '../components/ui/variants';
+import { ArrowLeft } from '../components/icons';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import DatasetExplorer from '../components/DatasetExplorer.astro';
+import { t, href, type Locale } from '../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = t(locale);
+---
+<SiteLayout title={m.datasetTitle} locale={locale} page="dataset">
+  <section class:list={[shell, "py-11"]}>
+    <a data-vt="dataset-back" href={href(locale, 'datasets')} class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><ArrowLeft width="16" height="16" class="shrink-0 rtl:scale-x-[-1]" aria-hidden="true" />{m.backCatalog}</a>
+    <DatasetExplorer locale={locale} />
+  </section>
+</SiteLayout>
